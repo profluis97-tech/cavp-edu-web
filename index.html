@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>CAVP EDU - Aula Virtual</title>
+  <script>
+    window.MathJax = { tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']], packages: {'[+]': ['mhchem','physics']} }, loader: { load: ['[tex]/mhchem','[tex]/physics'] } };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root { --primary: #0B5394; --nav-ink: #1e2a5e; --bg: #f4f6f9; --card: #fff; --text: #1f2937; --muted: #6b7280; --border: #e5e7eb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); user-select: none; -webkit-user-select: none; }
+    header { background: #fff; border-bottom: 1px solid var(--border); padding: 10px 24px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; gap: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; color: var(--primary); cursor: pointer; }
+    .brand img { height: 42px; width: auto; max-width: 240px; object-fit: contain; display: block; }
+    .avatar-img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid #cbd5e1; }
+    .user-badge { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); background: #f8fafc; padding: 5px 12px; border-radius: 24px; border: 1px solid var(--border); flex-wrap: wrap; }
+
+    .top-nav-wrap { max-width: 1080px; margin: 14px auto 0; padding: 0 20px; }
+    .top-nav { background: #f9fffb; border: 1.5px dotted #15803d; border-radius: 18px; padding: 10px 16px; display: flex; justify-content: space-around; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .nav-item { display: inline-flex; align-items: center; gap: 6px; color: var(--nav-ink); font-weight: 600; font-size: 14px; padding: 6px 12px; border-radius: 12px; cursor: pointer; text-decoration: none; }
+    .nav-item:hover, .nav-item.active { background: #e0f2fe; color: #0B5394; }
+
+    .container { max-width: 1080px; margin: 18px auto 34px; padding: 0 20px; }
+    .btn { background: var(--primary); color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; text-decoration: none; display: inline-block; }
+    .btn:hover { opacity: 0.92; }
+    .btn-success { background: #15803d; }
+    .btn-wa { background: #16a34a; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-danger { background: #b91c1c; }
+
+    .mod-3-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 18px 0; }
+    .mod-pill-card { background: #fff; border: 2px solid #e2e8f0; border-radius: 12px; padding: 18px; cursor: pointer; display: flex; align-items: center; gap: 14px; }
+    .mod-pill-card:hover { border-color: #0B5394; }
+    .mod-pill-card.selected { border-color: #0B5394; background: #eff6ff; }
+    .mod-pill-icon { font-size: 32px; }
+    .mod-pill-title { font-weight: 700; font-size: 16px; }
+    .mod-pill-sub { font-size: 12px; color: #64748b; }
+    .mod-detail-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 20px; margin-top: 10px; }
+    .detail-block { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+    .detail-block h4 { margin: 0 0 8px 0; font-size: 13px; color: #0B5394; text-transform: uppercase; letter-spacing: 0.4px; }
+    .feat-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
+    .feat-list li { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+    .slide-wrap { border-radius: 14px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,0.07); background: #fff; }
+    .slide-banner { padding: 26px 30px; color: #fff; }
+    .slide-banner h2 { margin: 0 0 6px 0; font-size: 24px; }
+    .slide-banner p { margin: 0; font-size: 14px; opacity: 0.94; }
+    .slide-body { padding: 18px 26px 24px; }
+
+    .grid-mod { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 16px; }
+    .mod-card { background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); box-shadow: 0 3px 10px rgba(0,0,0,0.05); cursor: pointer; }
+    .mod-banner { padding: 26px 22px; color: #fff; }
+    .mod-banner h3 { margin: 0 0 6px 0; font-size: 22px; }
+    .mod-banner p { margin: 0; font-size: 13px; opacity: 0.92; }
+    .mod-footer { padding: 14px 22px; font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+
+    .grid-cursos { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 20px; margin-top: 16px; }
+    .curso-card { background: var(--card); border-radius: 10px; overflow: hidden; border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.04); cursor: pointer; }
+    .curso-banner { padding: 20px; color: #fff; min-height: 120px; background-size: cover; background-position: center; position: relative; }
+    .curso-banner-overlay { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(0,0,0,0.48), rgba(0,0,0,0.22)); }
+    .curso-banner-inner { position: relative; z-index: 2; }
+    .curso-banner h3 { margin: 0 0 6px 0; font-size: 20px; }
+    .prof-tag { font-size: 12px; background: rgba(0,0,0,0.35); display: inline-block; padding: 3px 9px; border-radius: 12px; }
+    .curso-body { padding: 14px 20px; font-size: 13px; color: var(--muted); }
+    .progress-wrap { background: #e5e7eb; border-radius: 10px; height: 9px; overflow: hidden; margin-top: 8px; }
+    .progress-fill { background: #16a34a; height: 100%; }
+
+    .banner-grande { border-radius: 12px; padding: 26px; color: #fff; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; background-size: cover; background-position: center; position: relative; overflow: hidden; }
+    .banner-grande-inner { position: relative; z-index: 2; width: 100%; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
+    .tabs { display: flex; gap: 6px; border-bottom: 2px solid var(--border); margin-bottom: 18px; flex-wrap: wrap; }
+    .tab { padding: 10px 16px; cursor: pointer; font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -2px; font-size: 14px; }
+    .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .sesion-box { background: #fff; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 14px; overflow: hidden; }
+    .sesion-header { padding: 14px 20px; font-size: 16px; font-weight: 700; display: flex; justify-content: space-between; cursor: pointer; }
+    .sesion-items { border-top: 1px solid var(--border); }
+    .sesion-items.collapsed { display: none; }
+    .mat-row { padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f1f5f9; gap: 10px; flex-wrap: wrap; }
+    .mat-row.locked { opacity: 0.56; }
+    .mat-left { display: flex; align-items: center; gap: 14px; }
+    .icon-circle { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+    .ic-video { background: #dbeafe; color: #1d4ed8; } .ic-simulador { background: #fef3c7; color: #b45309; } .ic-examen_mensual { background: #fce7f3; color: #be185d; } .ic-tarea { background: #dcfce7; color: #15803d; } .ic-pdf { background: #fee2e2; color: #b91c1c; } .ic-latex { background: #ede9fe; color: #6d28d9; }
+    .mat-title { font-size: 15px; font-weight: 600; } .mat-sub { font-size: 12px; color: var(--muted); }
+    .mat-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .map-frame { width: 100%; height: 340px; border: 0; border-radius: 12px; background: #e2e8f0; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 12px; }
+    .gallery-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .gallery-img, .gallery-vid { width: 100%; height: 190px; object-fit: cover; border: none; display: block; background: #000; }
+    .doc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; margin-top: 12px; }
+    .doc-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 16px; text-align: center; }
+    .doc-foto { width: 82px; height: 82px; border-radius: 50%; object-fit: cover; border: 3px solid #0B5394; margin: 0 auto 8px; display: block; }
+    .video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; margin-top: 12px; }
+    .video-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .video-frame { width: 100%; height: 185px; border: none; background: #000; display: block; }
+
+    .panel { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 18px; }
+    .form-row { margin-bottom: 10px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: #334155; }
+    input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: inherit; }
+    .badge-ok { background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 12px; font-weight: 700; font-size: 11px; }
+    .badge-fail { background: #fee2e2; color: #991b1b; padding: 3px 8px; border-radius: 12px; font-weight: 700; font-size: 11px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { border: 1px solid var(--border); padding: 8px; text-align: left; }
+    th { background: #f1f5f9; }
+
+    #visor-modal, #modal-editar-curso, #modal-perfil-alumno { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.88); z-index: 1000; flex-direction: column; }
+    #modal-editar-curso, #modal-perfil-alumno { align-items: center; justify-content: center; padding: 20px; overflow: auto; }
+    .modal-box { background: #fff; border-radius: 12px; max-width: 640px; width: 100%; padding: 22px; max-height: 92vh; overflow: auto; }
+    .visor-header { background: #0B5394; color: #fff; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .timer-badge { background: #dc2626; color: #fff; font-weight: 700; font-size: 15px; padding: 5px 12px; border-radius: 20px; font-family: monospace; }
+    .visor-content { flex: 1; overflow: auto; display: flex; justify-content: center; padding: 20px; }
+    .visor-iframe { width: 100%; max-width: 980px; height: 82vh; border: none; background: #fff; border-radius: 8px; }
+    .paper-box { background: #fff; color: #111; width: 100%; max-width: 860px; padding: 28px; border-radius: 8px; font-size: 16px; line-height: 1.6; align-self: flex-start; user-select: text; }
+    .q-card { border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 14px; background: #f8fafc; }
+    .opt-label { display: flex; align-items: center; gap: 10px; padding: 8px 12px; margin: 6px 0; background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; cursor: pointer; }
+    .opt-label input { width: auto; }
+    .res-banner { padding: 18px; border-radius: 8px; margin-bottom: 16px; text-align: center; background: #dcfce7; color: #166534; }
+    @media print { .no-print { display: none !important; } }
+
+    /* Ajustes responsivos para celular */
+    @media (max-width: 640px) {
+      body { overflow-x: hidden; }
+      header { padding: 10px 12px; justify-content: center; text-align: center; }
+      .brand img { height: 34px; max-width: 190px; }
+      .user-badge { width: 100%; justify-content: center; font-size: 12px; padding: 6px 8px; }
+
+      .top-nav-wrap { padding: 0 10px; margin-top: 10px; }
+      .top-nav {
+        padding: 8px;
+        gap: 6px;
+        border-radius: 14px;
+        justify-content: flex-start;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        -webkit-overflow-scrolling: touch;
+      }
+      .nav-item {
+        font-size: 13px;
+        padding: 6px 10px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .container { padding: 0 10px; margin: 12px auto 24px; }
+      .panel { padding: 14px; border-radius: 10px; }
+
+      #app > .panel { max-width: 100% !important; margin: 12px auto !important; padding: 20px 14px !important; }
+      input, select, textarea { font-size: 16px; }
+
+      .slide-banner { padding: 20px 16px; }
+      .slide-banner h2 { font-size: 20px; }
+      .slide-body { padding: 14px; }
+      .mod-detail-box { padding: 14px; }
+
+      .grid-mod, .grid-cursos, .mod-3-grid, .form-grid, .doc-grid, .video-grid, .gallery-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .tab { white-space: nowrap; font-size: 13px; padding: 8px 12px; flex-shrink: 0; }
+
+      .banner-grande { padding: 18px; }
+      .mat-row { padding: 10px 12px; }
+      .mat-left { width: 100%; }
+      .mat-right { width: 100%; justify-content: flex-end; }
+
+      table { display: block; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; }
+
+      #modal-editar-curso, #modal-perfil-alumno { padding: 10px; }
+      .modal-box { padding: 16px; max-height: 90vh; }
+      .visor-content { padding: 10px; }
+      .paper-box { padding: 16px; font-size: 15px; }
+      .visor-iframe { height: 72vh; }
+    }
+  </style>
+</head>
+<body oncontextmenu="return false;">
+
+  <header class="no-print">
+    <div class="brand" onclick="irASeccion('materias')"><span id="brandLogo">🎓</span></div>
+    <div class="user-badge" id="userBadge">Cargando...</div>
+  </header>
+
+  <div class="top-nav-wrap no-print" id="topNavWrap"></div>
+  <div class="container" id="app"><div class="panel" style="text-align:center;">Cargando plataforma...</div></div>
+
+  <!-- Modal Visor / Simulador -->
+  <div id="visor-modal" class="no-print">
+    <div class="visor-header">
+      <div style="display:flex; align-items:center; gap:12px;"><div id="visor-titulo" style="font-weight:700;">Material</div><span id="visor-timer" class="timer-badge" style="display:none;">00:00</span></div>
+      <div style="display:flex; gap:8px;"><button id="btn-completar-visor" class="btn btn-success" onclick="completarDesdeVisor()">✓ Marcar como visto / completado</button><button class="btn btn-outline" onclick="cerrarVisor()">✕ Cerrar</button></div>
+    </div>
+    <div class="visor-content" id="visor-body"></div>
+  </div>
+
+  <!-- Modal Perfil -->
+  <div id="modal-perfil-alumno" class="no-print">
+    <div class="modal-box" style="max-width:440px;">
+      <h3 style="margin-top:0; color:#0B5394;">👤 Mi Perfil</h3>
+      <div class="form-row"><label>Nombre completo</label><input id="pa-nombre" disabled style="background:#f1f5f9;"></div>
+      <div class="form-row"><label>Foto de perfil</label><input type="file" accept=".png,.jpg,.jpeg,.webp" onchange="leerFotoPerfilAlumno(event)"><div id="pa-foto-preview" style="margin-top:8px;"></div></div>
+      <div class="form-row"><label>Sobre mí / Meta</label><textarea id="pa-bio" rows="2"></textarea></div>
+      <div class="form-row"><label style="color:#0B5394;">💬 Observaciones de tus profesores</label><div id="pa-observaciones" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:6px; padding:10px; max-height:160px; overflow:auto; font-size:13px;"></div></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;"><button class="btn btn-outline" onclick="document.getElementById('modal-perfil-alumno').style.display='none'">Cancelar</button><button class="btn btn-success" onclick="guardarPerfilAlumnoUI()">Guardar</button></div>
+    </div>
+  </div>
+
+  <!-- Modal Editar / Crear Curso -->
+  <div id="modal-editar-curso" class="no-print">
+    <div class="modal-box">
+      <h3 id="mc-titulo" style="margin-top:0; color:#0B5394;">✏️ Editar Curso</h3>
+      <input type="hidden" id="ec-id">
+      <div class="form-grid">
+        <div class="form-row"><label>Nombre de la Materia</label><input id="ec-nombre"></div>
+        <div class="form-row"><label>Modalidad</label><select id="ec-modalidad"><option value="presencial">🏫 Presencial</option><option value="linea">💻 En Línea</option><option value="hibrido">🔄 Mixta / Híbrida</option></select></div>
+        <div class="form-row"><label>Profesor</label><input id="ec-prof-nombre"></div>
+        <div class="form-row"><label>Correo Profesor</label><input id="ec-prof-email"></div>
+      </div>
+      <div class="form-grid">
+        <div class="form-row" id="wrap-ec-codigo"><label>Código de acceso</label><input id="ec-codigo" style="text-transform:uppercase;"></div>
+        <div class="form-row"><label>Color Banner</label><input id="ec-color" type="color" value="#0B5394" style="width:70px; height:36px;"></div>
+      </div>
+      <div class="form-row"><label>Descripción</label><input id="ec-desc"></div>
+      <div class="form-row"><label>Imagen banner (opcional)</label><input type="file" accept=".png,.jpg,.jpeg,.webp" onchange="leerImagenBanner(event)"></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;"><button class="btn btn-outline" onclick="document.getElementById('modal-editar-curso').style.display='none'">Cancelar</button><button class="btn btn-success" onclick="guardarCursoModalUI()">Guardar</button></div>
+    </div>
+  </div>
+
+  <!-- Adaptador API para GitHub Pages / dominio propio -->
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzBM_7SWj6rWV5N6_ECoiMkNjNUCwgO3Y5FQ57beJ0SABSHuQbzH_U46-LxTpht056-/exec";
+
+    if (typeof google === "undefined" || !google.script || !google.script.run) {
+      window.google = { script: {} };
+
+      function crearRunner_(onSuccess, onFailure) {
+        return new Proxy({}, {
+          get(_, prop) {
+            if (prop === "withSuccessHandler") {
+              return (fn) => crearRunner_(fn, onFailure);
+            }
+            if (prop === "withFailureHandler") {
+              return (fn) => crearRunner_(onSuccess, fn);
+            }
+            return (...args) => {
+              fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({ action: prop, args: args })
+              })
+                .then(r => r.json())
+                .then(res => {
+                  if (res && res.ok) {
+                    if (typeof onSuccess === "function") onSuccess(res.data);
+                  } else {
+                    const err = new Error((res && res.error) ? res.error : "Error de servidor");
+                    if (typeof onFailure === "function") onFailure(err);
+                    else alert("Error: " + err.message);
+                  }
+                })
+                .catch(err => {
+                  if (typeof onFailure === "function") onFailure(err);
+                  else alert("No se pudo conectar con el servidor: " + err.message);
+                });
+            };
+          }
+        });
+      }
+
+      window.google.script.run = crearRunner_(null, null);
+    }
+  </script>
+
+  <script>
+    const CACHE_KEY = "cavp_edu_web_cache_v5";
+    let STATE = {
+      requiereLogin: true, email: "", rol: "invitado", esAdmin: false, esSuperAdmin: false, esMaestro: false,
+      adminNombre: "Prof. Luis Manuel Velázquez Hernández", adminFoto: "",
+      webConfig: {}, seccionesCursos: [], cursosEditablesMaestro: [], docentesWeb: [], resenasWeb: [], videosWeb: [], instalaciones: [],
+      usuarioNombre: "", usuarioFoto: "", usuarioBio: "", codigosModalidad: {}, codigoAlumnosAdmin: "",
+      coAdmins: [], perfilesFotos: {}, observaciones: [], cursos: [], materiales: [], alumnos: [],
+      completados: [], progresoAlumnos: [], preguntas: [], resultados: [], examenesMensuales: []
+    };
+    let seccionInicio = "materias", seccionActivaIdx = 0, modSeleccionada = "presencial";
+    let modalidadActiva = null, cursoActual = null, tabActual = "materiales", matAbiertoId = null, simTimerInterval = null, simPreguntasActivas = [];
+    let bannerBase64Temp = "__KEEP__", fotoPerfilTemp = "__KEEP__", instFotoBase64 = "", docFotoTemp = "__KEEP__";
+
+    const MOD_META = {
+      presencial: { icon: "🏫", titulo: "Curso Presencial", desc: "Clases presenciales en aula con material de apoyo y simuladores.", color: "linear-gradient(135deg,#0B5394,#1d4ed8)" },
+      linea:      { icon: "💻", titulo: "Curso en Línea",   desc: "Videoclases en vivo y grabadas, apuntes LaTeX y exámenes.",       color: "linear-gradient(135deg,#0f766e,#0d9488)" },
+      hibrido:    { icon: "🔄", titulo: "Curso Híbrido / Mixto", desc: "Sesiones combinadas presenciales y virtuales con seguimiento.", color: "linear-gradient(135deg,#7e22ce,#a21caf)" }
+    };
+    const MOD_INFO_LABELS = { presencial: { label: "Curso Presencial", icon: "🏫" }, virtual: { label: "Curso Virtual", icon: "💻" }, mixta: { label: "Modalidad Mixta", icon: "🔄" } };
+    const TIPO_META = { video: { icon: "💻", cls: "ic-video", label: "Videoclase" }, simulador: { icon: "⏰", cls: "ic-simulador", label: "Simulador con tiempo" }, examen_mensual: { icon: "🏆", cls: "ic-examen_mensual", label: "Examen Mensual" }, tarea: { icon: "📝", cls: "ic-tarea", label: "Tarea" }, pdf: { icon: "📚", cls: "ic-pdf", label: "Lectura / PDF" }, latex: { icon: "✨", cls: "ic-latex", label: "Apunte LaTeX" } };
+
+    function puedeEditarCursoUI(cursoId) {
+      if (STATE.esAdmin) return true;
+      if (!STATE.esMaestro || !cursoId) return false;
+      return (STATE.cursosEditablesMaestro || []).includes(String(cursoId).trim());
+    }
+    function togglePermisoMaestroUI(cursoId) {
+      google.script.run
+        .withSuccessHandler(res => {
+          STATE = res;
+          if (cursoActual && cursoActual.id === cursoId) renderCurso();
+          else renderInicio();
+        })
+        .togglePermisoMaestroCurso(cursoId, STATE.email);
+    }
+
+    function guardarCache_() { try { localStorage.setItem(CACHE_KEY, JSON.stringify({ webConfig: STATE.webConfig, seccionesCursos: STATE.seccionesCursos, docentesWeb: STATE.docentesWeb, resenasWeb: STATE.resenasWeb, videosWeb: STATE.videosWeb, instalaciones: STATE.instalaciones, adminFoto: STATE.adminFoto })); } catch (e) {} }
+    function cargarCacheRapido_() { try { const r = localStorage.getItem(CACHE_KEY); if (!r) return; Object.assign(STATE, JSON.parse(r)); if (STATE.adminFoto) document.getElementById("brandLogo").innerHTML = `<img src="${STATE.adminFoto}" alt="Logo">`; renderTopNav(); } catch (e) {} }
+    function convertirEmbedVideo(url) { if (!url) return ""; const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/); if (yt) return `https://www.youtube.com/embed/${yt[1]}`; const dr = url.match(/[-\w]{25,}/); if (url.includes("drive.google.com") && dr) return `https://drive.google.com/file/d/${dr[0]}/preview`; return url; }
+    function extraerSrcMapa_(input) { if (!input) return ""; const t = String(input).trim(), m = t.match(/src=["']([^"']+)["']/i); if (m) return m[1]; if (t.includes("google.com/maps/embed")) return t; return `https://maps.google.com/maps?q=${encodeURIComponent(t)}&output=embed`; }
+    function obtenerTratoDocente(n) { const l = String(n||"").trim(); if (!l) return "Prof."; if (/^profa?\.?\s/i.test(l)) return l; const p = l.split(/\s+/)[0].toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); const em = ["luca","bautista","elias","matias","nicolas","lucas","tomas","josua","borja"]; const fsa = ["guadalupe","carmen","isabel","raquel","belen","beatriz","esther","ruth","miriam","abigail","lizbeth","janeth","araceli","nayeli","itzel","liz","flor","paz","luz","concepcion","consuelo","pilar","socorro","rosario","mercedes","ines"]; return ((!em.includes(p)&&(p.endsWith("a")||fsa.includes(p)))?"Profa. ":"Prof. ")+l; }
+
+    function renderTopNav() {
+      const wc = STATE.webConfig || {}, waNum = String(wc.whatsappNumero || "").replace(/\D/g, ""), waMsg = encodeURIComponent(wc.whatsappMensaje || "Hola, quiero información sobre CAVP EDU.");
+      const waHref = waNum ? `https://wa.me/${waNum}?text=${waMsg}` : `https://wa.me/?text=${waMsg}`;
+      document.getElementById("topNavWrap").innerHTML = `
+        <nav class="top-nav">
+          <a class="nav-item ${['materias','examenes','directorio'].includes(seccionInicio)?'active':''}" onclick="irASeccion('materias')">🧭 Inicio</a>
+          <a class="nav-item ${seccionInicio==='cursos_info'?'active':''}" onclick="irASeccion('cursos_info')">📓 Cursos</a>
+          <a class="nav-item ${seccionInicio==='quienes'?'active':''}" onclick="irASeccion('quienes')">🏢 ¿Quiénes Somos?</a>
+          <a class="nav-item ${seccionInicio==='docentes'?'active':''}" onclick="irASeccion('docentes')">👩‍🏫 Conoce a tus Docentes</a>
+          <a class="nav-item" href="${waHref}" target="_blank">↗️ WhatsApp</a>
+          <a class="nav-item ${seccionInicio==='resenas'?'active':''}" onclick="irASeccion('resenas')">⭐ Reseñas</a>
+          <a class="nav-item ${seccionInicio==='videos'?'active':''}" onclick="irASeccion('videos')">▶️ Videos</a>
+        </nav>`;
+    }
+
+    function irASeccion(sec) {
+      cursoActual = null; seccionInicio = sec; renderTopNav();
+      if (sec === "cursos_info") renderCursosPublicos();
+      else if (["quienes","docentes","resenas","videos"].includes(sec)) renderSeccionPublica(sec);
+      else if (STATE.requiereLogin) renderLogin();
+      else renderInicio();
+    }
+
+    function iniciar(emailManual, codigoManual) {
+      google.script.run.withSuccessHandler(res => {
+        STATE = res; guardarCache_();
+        document.getElementById("brandLogo").innerHTML = res.adminFoto ? `<img src="${res.adminFoto}" alt="Logo">` : "🎓";
+        renderTopNav();
+        if (res.requiereLogin) {
+          document.getElementById("userBadge").textContent = "Sin sesión";
+          if (seccionInicio === "cursos_info") renderCursosPublicos();
+          else if (["quienes","docentes","resenas","videos"].includes(seccionInicio)) renderSeccionPublica(seccionInicio);
+          else renderLogin();
+          return;
+        }
+        const rolTxt = res.esSuperAdmin ? "👑 Admin" : (res.esAdmin ? "🛡️ Co-Admin" : "");
+        const partes = String(res.usuarioNombre || res.email).trim().split(/\s+/);
+        const nom = res.esSuperAdmin ? res.adminNombre : (res.esMaestro && !res.esAdmin ? obtenerTratoDocente(res.usuarioNombre) : (res.esAdmin ? res.email : (partes.length>=2?partes[0]+" "+partes[1]:partes[0])));
+        const foto = res.usuarioFoto || (res.esSuperAdmin ? res.adminFoto : "");
+        document.getElementById("userBadge").innerHTML = `${foto?`<img class="avatar-img" src="${foto}">`:""}<span>${rolTxt?rolTxt+": ":""}${nom}</span> ${res.esAdmin?`<label style="cursor:pointer;color:#0B5394;font-weight:600;margin:0;">Mi foto<input type="file" accept=".png,.jpg,.jpeg,.webp" style="display:none;" onchange="subirFotoPropia(event)"></label>`:`<a href="#" onclick="abrirModalPerfilAlumno();return false;" style="color:#0B5394;font-weight:600;text-decoration:none;">Mi perfil</a>`} ${res.esSuperAdmin?`<label style="cursor:pointer;color:#64748b;font-weight:600;margin:0;">Logo PNG<input type="file" accept=".png,.jpg,.jpeg" style="display:none;" onchange="subirFotoAdmin(event)"></label>`:""} <a href="#" onclick="cerrarSesion();return false;" style="color:#b91c1c;font-weight:600;text-decoration:none;">Salir</a>`;
+        if (seccionInicio === "cursos_info") renderCursosPublicos();
+        else if (["quienes","docentes","resenas","videos"].includes(seccionInicio)) renderSeccionPublica(seccionInicio);
+        else if (cursoActual && cursoActual.id !== "EXAMEN_MENSUAL") renderCurso();
+        else renderInicio();
+      }).cargarDatosIniciales(emailManual || "", codigoManual || "");
+    }
+
+    function subirFotoPropia(ev) { const f = ev.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => google.script.run.withSuccessHandler(res => { STATE = res; iniciar(STATE.email, ""); }).guardarPerfilAlumno(e.target.result, STATE.usuarioBio||"", STATE.email); r.readAsDataURL(f); }
+    function subirFotoAdmin(ev) { const f = ev.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => google.script.run.withSuccessHandler(res => { STATE = res; iniciar(STATE.email, ""); }).guardarFotoAdmin(e.target.result, STATE.email); r.readAsDataURL(f); }
+    function leerFotoPerfilAlumno(ev) { const f = ev.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { fotoPerfilTemp = e.target.result; document.getElementById("pa-foto-preview").innerHTML = `<img src="${fotoPerfilTemp}" style="width:64px;height:64px;border-radius:50%;object-fit:cover;">`; }; r.readAsDataURL(f); }
+    function abrirModalPerfilAlumno() {
+      fotoPerfilTemp = "__KEEP__";
+      document.getElementById("pa-nombre").value = STATE.usuarioNombre || "";
+      document.getElementById("pa-bio").value = STATE.usuarioBio || "";
+      document.getElementById("pa-foto-preview").innerHTML = STATE.usuarioFoto ? `<img src="${STATE.usuarioFoto}" style="width:64px;height:64px;border-radius:50%;object-fit:cover;">` : "";
+      const obs = (STATE.observaciones||[]).filter(o => String(o.emailAlumno||"").toLowerCase() === String(STATE.email||"").toLowerCase() && o.texto);
+      document.getElementById("pa-observaciones").innerHTML = obs.length ? obs.map(o => `<div style="border-bottom:1px solid #e2e8f0;padding:6px 0;"><strong style="color:#0B5394;">${(STATE.cursos.find(x=>x.id===o.cursoId)||{}).nombre||'Materia'}</strong> <small>${o.fecha||''}</small><div>${o.texto}</div></div>`).join("") : "Sin observaciones aún.";
+      document.getElementById("modal-perfil-alumno").style.display = "flex";
+    }
+    function guardarPerfilAlumnoUI() { google.script.run.withSuccessHandler(res => { STATE = res; document.getElementById("modal-perfil-alumno").style.display = "none"; iniciar(STATE.email, ""); }).guardarPerfilAlumno(fotoPerfilTemp, document.getElementById("pa-bio").value.trim(), STATE.email); }
+    function renderLogin() { const logo = STATE.adminFoto ? `<img src="${STATE.adminFoto}" style="height:68px;max-width:260px;object-fit:contain;margin-bottom:10px;">` : `<h2 style="color:#0B5394;margin-top:0;">Aula Virtual</h2>`; document.getElementById("app").innerHTML = `<div class="panel" style="max-width:440px;margin:30px auto;text-align:center;padding:30px;">${logo}<p style="color:#64748b;font-size:14px;">Ingresa tu correo de Google. Si eres alumno nuevo o vas a renovar mensualidad, escribe también tu código de acceso.</p><input id="login-email" type="email" placeholder="tucorreo@gmail.com" style="margin:8px 0;"><input id="login-codigo" type="text" placeholder="Código de acceso (opcional)" style="margin:8px 0;text-transform:uppercase;"><button class="btn" style="width:100%;margin-top:8px;" onclick="entrar()">Ingresar al Aula Virtual</button></div>`; }
+    function entrar() { const e = document.getElementById("login-email").value.trim().toLowerCase(), c = document.getElementById("login-codigo").value.trim().toUpperCase(); if (!e) return alert("Escribe tu correo."); iniciar(e, c); }
+    function cerrarSesion() { detenerTimer(); STATE = { ...STATE, requiereLogin: true, email: "", esAdmin: false, esSuperAdmin: false, esMaestro: false, cursos: [], materiales: [] }; cursoActual = null; modalidadActiva = null; seccionInicio = "materias"; document.getElementById("userBadge").textContent = "Sin sesión"; renderTopNav(); renderLogin(); }
+
+    // ---------- INICIO: MODALIDADES, CURSOS, EXÁMENES, DIRECTORIO ----------
+    function calcularProgreso(cid) { const m = STATE.materiales.filter(x => x.cursoId === cid); if (!m.length) return { done: 0, total: 0, pct: 0 }; const d = m.filter(x => STATE.completados.includes(x.id)).length; return { done: d, total: m.length, pct: Math.round((d/m.length)*100) }; }
+    function seleccionarModalidad(mod) {
+      if (STATE.esAdmin) { modalidadActiva = mod; renderInicio(); return; }
+      if (STATE.esMaestro) { if (!STATE.cursos.some(c => (c.modalidad||"linea")===mod)) return alert("No tienes materias en esta modalidad."); modalidadActiva = mod; renderInicio(); return; }
+      const k = "cavp_mod_key_"+STATE.email+"_"+mod, g = localStorage.getItem(k)||"";
+      if (g) { google.script.run.withSuccessHandler(res => { if (res.ok) { modalidadActiva = mod; renderInicio(); } else { localStorage.removeItem(k); const c = prompt("Código:"); if (c) google.script.run.withSuccessHandler(r2 => { if (!r2.ok) return alert(r2.error); localStorage.setItem(k, c.toUpperCase()); modalidadActiva = mod; renderInicio(); }).validarCodigoModalidad(mod, c, STATE.email); } }).validarCodigoModalidad(mod, g, STATE.email); return; }
+      const c = prompt(`Código único para ${MOD_META[mod].titulo}:`); if (c) google.script.run.withSuccessHandler(r2 => { if (!r2.ok) return alert(r2.error); localStorage.setItem(k, c.toUpperCase()); modalidadActiva = mod; renderInicio(); }).validarCodigoModalidad(mod, c, STATE.email);
+    }
+
+    function renderInicio() {
+      const app = document.getElementById("app");
+      let html = `<div class="tabs no-print">
+        <div class="tab ${seccionInicio==='materias'?'active':''}" onclick="seccionInicio='materias';renderInicio();">📚 Modalidades y Materias</div>
+        <div class="tab ${seccionInicio==='examenes'?'active':''}" onclick="seccionInicio='examenes';renderInicio();">🏆 Exámenes Mensuales</div>
+        ${STATE.esAdmin?`<div class="tab ${seccionInicio==='directorio'?'active':''}" onclick="seccionInicio='directorio';renderInicio();">🗂️ Directorio</div>`:""}
+      </div>`;
+
+      if (seccionInicio === "examenes") { app.innerHTML = html + renderSeccionExamenesMensuales(); return; }
+      if (seccionInicio === "directorio" && STATE.esAdmin) { app.innerHTML = html + renderSeccionDirectorio(); return; }
+
+      if (!STATE.esAdmin && !STATE.esMaestro) {
+        const p = String(STATE.usuarioNombre||"").trim().split(/\s+/);
+        html += `<div class="panel" style="background:linear-gradient(135deg,#0B5394,#1d4ed8);color:#fff;border:none;display:flex;align-items:center;gap:14px;"><div style="font-size:30px;">👋</div><div><h2 style="margin:0;">¡Hola, ${p.length>=2?p[0]+" "+p[1]:p[0]}!</h2><small>Continúa con tu ruta de estudio.</small></div></div>`;
+      }
+      if (STATE.esMaestro && !STATE.esAdmin) {
+        const cm = STATE.cursos[0], sDoc = obtenerTratoDocente((cm && cm.profesorNombre && cm.profesorNombre!=="Por asignar") ? cm.profesorNombre : STATE.usuarioNombre);
+        html += `<div class="panel" style="background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff;border:none;display:flex;align-items:center;gap:14px;"><div style="font-size:30px;">👨‍🏫</div><div><h2 style="margin:0;">¡Hola, ${sDoc}!</h2><small>Gestiona tus materias y el avance de tus alumnos.</small></div></div>`;
+        const emAct = (STATE.examenesMensuales||[]).filter(e => e.estado === "Recibiendo");
+        if (emAct.length) html += `<div class="panel" style="background:#fef3c7;border-left:4px solid #d97706;color:#92400e;"><strong>📢 Examen Mensual Activo (${emAct.map(e=>e.titulo).join(", ")})</strong> — Entra a <strong>🏆 Exámenes Mensuales</strong> para subir tu archivo Excel (.xlsx).</div>`;
+      }
+
+      if (!modalidadActiva) {
+        const cm = STATE.codigosModalidad || {}, mods = ["presencial","linea","hibrido"].filter(k => STATE.esAdmin || STATE.cursos.some(c => (c.modalidad||"linea") === k));
+        html += `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"><h2 style="margin:0;">Selecciona tu Modalidad</h2><div style="display:flex;gap:8px;">${STATE.esAdmin?`<button class="btn" onclick="abrirModalCrearCurso('linea')">+ Crear Curso</button>`:""}${STATE.esSuperAdmin?`<button class="btn btn-outline" onclick="const f=document.getElementById('form-claves-mod');f.style.display=f.style.display==='none'?'block':'none';">🔑 Claves</button>`:""}</div></div>`;
+        if (STATE.esSuperAdmin) {
+          html += `<div id="form-claves-mod" class="panel" style="display:none;margin-top:12px;"><div class="form-grid"><input id="km-pres" value="${cm.presencial||'PRES2027'}"><input id="km-lin" value="${cm.linea||'LINEA2027'}"><input id="km-hib" value="${cm.hibrido||'HIBRIDO2027'}"></div><button class="btn btn-success" style="margin-top:8px;" onclick="guardarClavesMod()">Guardar Claves</button></div>
+            <div class="panel" style="margin-top:12px;border-left:4px solid #0B5394;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;"><div><strong style="color:#0B5394;">🔐 Código privado alumnos:</strong> <span style="font-size:18px;font-weight:800;font-family:monospace;">${STATE.codigoAlumnosAdmin||"Sin generar"}</span></div><button class="btn" onclick="generarCodigoAluUI()">🔄 Nuevo Código</button></div>
+            <div class="panel" style="margin-top:12px;border-left:4px solid #7e22ce;"><strong style="color:#7e22ce;">👥 Co-administradores:</strong><div style="display:flex;gap:8px;margin-top:8px;"><input id="nuevo-coadmin" type="email" placeholder="correo@gmail.com" style="max-width:280px;"><button class="btn" onclick="agregarCoAdminUI()">+ Agregar</button></div><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">${(STATE.coAdmins||[]).map(e=>`<span style="background:#f3e8ff;color:#6b21a8;padding:4px 10px;border-radius:16px;font-size:12px;">${e} <a href="#" onclick="quitarCoAdminUI('${e}');return false;" style="color:#b91c1c;">✕</a></span>`).join("")}</div></div>`;
+        }
+        html += `<div class="grid-mod">` + mods.map(k => `<div class="mod-card" onclick="seleccionarModalidad('${k}')"><div class="mod-banner" style="background:${MOD_META[k].color};"><h3>${MOD_META[k].icon} ${MOD_META[k].titulo}</h3><p>${MOD_META[k].desc}</p></div><div class="mod-footer"><span>${STATE.cursos.filter(c=>(c.modalidad||"linea")===k).length} materia(s)</span><strong>Entrar →</strong></div></div>`).join("") + `</div>`;
+        app.innerHTML = html; return;
+      }
+
+      const metaMod = MOD_META[modalidadActiva], cursosMod = STATE.cursos.filter(c => (c.modalidad||"linea") === modalidadActiva);
+      html += `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><button class="btn btn-outline" onclick="modalidadActiva=null;renderInicio();">← Cambiar Modalidad</button>${STATE.esAdmin?`<button class="btn" onclick="abrirModalCrearCurso('${modalidadActiva}')">+ Crear Curso en ${metaMod.titulo}</button>`:""}</div>`;
+      html += `<div class="grid-cursos">` + cursosMod.map(c => {
+        const p = calcularProgreso(c.id), bg = c.bannerImagen ? `background-image:url('${c.bannerImagen}');` : `background:${c.color};`;
+        const maestroEditor = (STATE.cursosEditablesMaestro || []).includes(String(c.id).trim());
+        return `<div class="curso-card" onclick="abrirCurso('${c.id}')">
+          <div class="curso-banner" style="${bg}">${c.bannerImagen?`<div class="curso-banner-overlay"></div>`:""}<div class="curso-banner-inner"><h3>${c.nombre}</h3><p style="margin:0 0 6px;font-size:13px;">${c.descripcion||""}</p><span class="prof-tag">👨‍🏫 ${c.profesorNombre||"Por asignar"}</span></div></div>
+          <div class="curso-body">
+            <div style="display:flex;justify-content:space-between;"><span>${p.total} actividad(es)</span><strong>${p.pct}%</strong></div>
+            <div class="progress-wrap"><div class="progress-fill" style="width:${p.pct}%;"></div></div>
+            ${STATE.esAdmin ? `<div style="margin-top:10px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;">
+              <button class="btn ${maestroEditor?'btn-success':'btn-outline'}" onclick="event.stopPropagation();togglePermisoMaestroUI('${c.id}')" title="Permitir al maestro subir materiales y lecturas (sin editar examen mensual)">${maestroEditor?'🔓 Maestro editor':'🔒 Dar edición'}</button>
+              <button class="btn btn-outline" onclick="event.stopPropagation();abrirModalEditarCurso('${c.id}')">✏️ Editar</button>
+              <button class="btn btn-danger" onclick="event.stopPropagation();eliminarCursoUI('${c.id}')">✕</button>
+            </div>` : ""}
+          </div>
+        </div>`;
+      }).join("") + `</div>`;
+      app.innerHTML = html;
+    }
+
+    function guardarClavesMod() { google.script.run.withSuccessHandler(res => { STATE = res; renderInicio(); }).guardarCodigosModalidad(document.getElementById("km-pres").value, document.getElementById("km-lin").value, document.getElementById("km-hib").value, STATE.email); }
+    function generarCodigoAluUI() { google.script.run.withSuccessHandler(res => { STATE = res; renderInicio(); }).generarCodigoAlumnos(STATE.email); }
+    function agregarCoAdminUI() { google.script.run.withSuccessHandler(res => { STATE = res; renderInicio(); }).agregarCoAdmin(document.getElementById("nuevo-coadmin").value, STATE.email); }
+    function quitarCoAdminUI(e) { if (!confirm(`¿Quitar co-admin a ${e}?`)) return; google.script.run.withSuccessHandler(res => { STATE = res; renderInicio(); }).quitarCoAdmin(e, STATE.email); }
+    function leerImagenBanner(ev) { const f = ev.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { bannerBase64Temp = e.target.result; }; r.readAsDataURL(f); }
+    function abrirModalCrearCurso(mod) { bannerBase64Temp = ""; document.getElementById("mc-titulo").textContent = "➕ Crear Curso"; document.getElementById("ec-id").value = ""; document.getElementById("ec-nombre").value = ""; document.getElementById("ec-desc").value = ""; document.getElementById("ec-prof-nombre").value = ""; document.getElementById("ec-prof-email").value = ""; document.getElementById("ec-codigo").value = ""; document.getElementById("ec-modalidad").value = mod||modalidadActiva||"linea"; document.getElementById("wrap-ec-codigo").style.display = STATE.esSuperAdmin?"block":"none"; document.getElementById("modal-editar-curso").style.display = "flex"; }
+    function abrirModalEditarCurso(id) { const c = STATE.cursos.find(x => x.id === id); if (!c) return; bannerBase64Temp = "__KEEP__"; document.getElementById("mc-titulo").textContent = "✏️ Editar Curso"; document.getElementById("ec-id").value = c.id; document.getElementById("ec-nombre").value = c.nombre||""; document.getElementById("ec-desc").value = c.descripcion||""; document.getElementById("ec-color").value = c.color||"#0B5394"; document.getElementById("ec-codigo").value = c.codigo||""; document.getElementById("ec-prof-nombre").value = c.profesorNombre||""; document.getElementById("ec-prof-email").value = c.profesorEmail||""; document.getElementById("ec-modalidad").value = c.modalidad||"linea"; document.getElementById("wrap-ec-codigo").style.display = STATE.esSuperAdmin?"block":"none"; document.getElementById("modal-editar-curso").style.display = "flex"; }
+    function guardarCursoModalUI() {
+      const id = document.getElementById("ec-id").value, n = document.getElementById("ec-nombre").value.trim(); if (!n) return alert("Escribe el nombre.");
+      const cb = res => { STATE = res; document.getElementById("modal-editar-curso").style.display = "none"; if (cursoActual && id && cursoActual.id === id) { cursoActual = STATE.cursos.find(x => x.id === id); renderCurso(); } else renderInicio(); };
+      if (id) google.script.run.withSuccessHandler(cb).editarCurso(id, n, document.getElementById("ec-desc").value, document.getElementById("ec-color").value, STATE.esSuperAdmin?document.getElementById("ec-codigo").value:"", document.getElementById("ec-prof-nombre").value, document.getElementById("ec-prof-email").value, document.getElementById("ec-modalidad").value, bannerBase64Temp, STATE.email);
+      else google.script.run.withSuccessHandler(cb).crearCurso(n, document.getElementById("ec-desc").value, document.getElementById("ec-color").value, STATE.esSuperAdmin?document.getElementById("ec-codigo").value:"", document.getElementById("ec-prof-nombre").value, document.getElementById("ec-prof-email").value, document.getElementById("ec-modalidad").value, bannerBase64Temp==="__KEEP__"?"":bannerBase64Temp, STATE.email);
+    }
+    function eliminarCursoUI(id) { if (!confirm("¿Eliminar este curso?")) return; google.script.run.withSuccessHandler(res => { STATE = res; cursoActual = null; renderInicio(); }).eliminarCurso(id, STATE.email); }
+
+    // ---------- DENTRO DEL CURSO ----------
+    function abrirCurso(id) { const c = STATE.cursos.find(x => x.id === id); if (!c) return; cursoActual = c; tabActual = "materiales"; renderCurso(); }
+    function cambiarTab(t) { tabActual = t; renderCurso(); }
+    function toggleSesion(idx) { document.getElementById("sesion-items-"+idx).classList.toggle("collapsed"); }
+
+    function renderCurso() {
+      const app = document.getElementById("app"), mats = STATE.materiales.filter(m => m.cursoId === cursoActual.id), als = STATE.alumnos.filter(a => a.cursoId === cursoActual.id), prog = calcularProgreso(cursoActual.id);
+      const bg = cursoActual.bannerImagen ? `background-image:url('${cursoActual.bannerImagen}');` : `background:${cursoActual.color};`;
+      const hayEM = (STATE.examenesMensuales||[]).some(e => e.estado === "Recibiendo");
+      const puedeEditarEste = puedeEditarCursoUI(cursoActual.id);
+      const maestroEditorActivo = (STATE.cursosEditablesMaestro || []).includes(String(cursoActual.id).trim());
+
+      let html = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <button class="btn btn-outline" onclick="cursoActual=null;renderInicio();">← Volver</button>
+          ${STATE.esAdmin ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn ${maestroEditorActivo?'btn-success':'btn-outline'}" onclick="togglePermisoMaestroUI('${cursoActual.id}')">${maestroEditorActivo?'🔓 Quitar edición al maestro':'🔒 Habilitar edición al maestro'}</button>
+            <button class="btn btn-outline" onclick="abrirModalEditarCurso('${cursoActual.id}')">✏️ Editar Curso</button>
+          </div>` : ""}
+        </div>
+        <div class="banner-grande" style="${bg}">${cursoActual.bannerImagen?`<div class="curso-banner-overlay"></div>`:""}<div class="banner-grande-inner"><div><h1 style="margin:0;">${cursoActual.nombre}</h1><div>${cursoActual.descripcion||""}</div><span class="prof-tag">👨‍🏫 ${cursoActual.profesorNombre||"Por asignar"}</span></div><div style="min-width:200px;background:rgba(0,0,0,0.35);padding:10px 14px;border-radius:8px;"><div style="font-size:12px;display:flex;justify-content:space-between;"><span>Progreso</span><strong>${prog.done}/${prog.total} (${prog.pct}%)</strong></div><div class="progress-wrap"><div class="progress-fill" style="width:${prog.pct}%;background:#4ade80;"></div></div></div></div></div>
+        <div class="tabs no-print">
+          <div class="tab ${tabActual==='materiales'?'active':''}" onclick="cambiarTab('materiales')">📚 Sesiones y Ruta</div>
+          ${(!STATE.esMaestro||STATE.esAdmin)?`<div class="tab ${tabActual==='boleta'?'active':''}" onclick="cambiarTab('boleta')">${STATE.esAdmin?'📊 Calificaciones y Boletas':'📈 Mi Progreso'}</div>`:""}
+          ${(STATE.esMaestro&&!STATE.esAdmin)?`<div class="tab ${tabActual==='progreso_docente'?'active':''}" onclick="cambiarTab('progreso_docente')">👥 Progreso de mis Alumnos (${als.length})</div>`:""}
+          ${(STATE.esMaestro&&!STATE.esAdmin&&hayEM)?`<div class="tab ${tabActual==='subir_em_docente'?'active':''}" onclick="cambiarTab('subir_em_docente')">📤 Subir Examen Mensual</div>`:""}
+          ${puedeEditarEste?`<div class="tab ${tabActual==='subir'?'active':''}" onclick="cambiarTab('subir')">➕ Agregar Actividad</div><div class="tab ${tabActual==='preguntas'?'active':''}" onclick="cambiarTab('preguntas')">📝 Simuladores (Excel .xlsx)</div>`:""}
+          ${STATE.esAdmin?`<div class="tab ${tabActual==='alumnos'?'active':''}" onclick="cambiarTab('alumnos')">👥 Alumnos (${als.length})</div>`:""}
+        </div>`;
+
+      if (tabActual === "materiales") {
+        if (!mats.length) html += `<div class="panel">Aún no hay actividades en esta materia.</div>`;
+        else {
+          const grupos = {}; mats.forEach(m => { const s = m.sesion||"General"; if (!grupos[s]) grupos[s] = []; grupos[s].push(m); });
+          Object.keys(grupos).forEach((ns, idx) => {
+            html += `<div class="sesion-box"><div class="sesion-header" onclick="toggleSesion(${idx})"><span>✨ ${ns}</span><span>⌄</span></div><div class="sesion-items ${idx>0?'collapsed':''}" id="sesion-items-${idx}">` +
+              grupos[ns].map(m => {
+                const meta = TIPO_META[m.tipo]||TIPO_META.pdf, done = STATE.completados.includes(m.id), bloq = (!STATE.esAdmin&&!STATE.esMaestro)&&m.requiereId&&!STATE.completados.includes(m.requiereId);
+                const puedeBorrarMat = STATE.esAdmin || (puedeEditarEste && m.tipo !== "examen_mensual");
+                return `<div class="mat-row ${bloq?'locked':''}"><div class="mat-left"><div class="icon-circle ${meta.cls}">${bloq?"🔒":meta.icon}</div><div><div class="mat-title">${m.titulo}</div><div class="mat-sub">${meta.label} ${m.descripcion?"• "+m.descripcion:""}</div></div></div><div class="mat-right">${done?`<span style="color:#15803d;font-weight:700;">✓ Hecho</span>`:""}${bloq?`<span>Bloqueado</span>`:`<button class="btn" onclick="abrirVisor('${m.id}')">Abrir</button>`}${puedeBorrarMat?`<button class="btn btn-danger" onclick="borrarMat('${m.id}')">✕</button>`:""}</div></div>`;
+              }).join("") + `</div></div>`;
+          });
+        }
+      } else if (tabActual === "boleta") {
+        const resC = STATE.resultados.filter(r => r.cursoId === cursoActual.id);
+        html += `<div class="panel">${resC.length?`<table><thead><tr><th>Alumno</th><th>Actividad</th><th>Fecha</th><th>Aciertos</th><th>%</th></tr></thead><tbody>${resC.map(r=>`<tr><td>${r.nombreAlumno||r.email}</td><td>${(mats.find(x=>x.id===r.simuladorId)||{}).titulo||'Actividad'}</td><td>${r.fecha}</td><td>${r.aciertos}/${r.total}</td><td><strong>${r.porcentaje}%</strong></td></tr>`).join("")}</tbody></table>`:`Sin calificaciones aún.`}</div>`;
+      } else if (tabActual === "progreso_docente") {
+        html += `<div class="panel">` + (als.map((a,i)=>{ const em = String(a.email||"").toLowerCase().trim(), hechos = (STATE.progresoAlumnos||[]).filter(p=>p.cursoId===cursoActual.id&&p.email===em).length, pct = mats.length?Math.round((hechos/mats.length)*100):0, obs = (STATE.observaciones||[]).find(o=>o.cursoId===cursoActual.id&&o.emailAlumno===em); return `<div class="detail-block"><strong>${a.nombre}</strong> — ${pct}%<textarea id="obs-txt-${i}" rows="2" style="margin:6px 0;">${obs?obs.texto:""}</textarea><button class="btn btn-success" onclick="guardarObsDocenteUI('${cursoActual.id}','${em}',${i})">Guardar observación</button></div>`; }).join("")||`Sin alumnos.`) + `</div>`;
+      } else if (tabActual === "subir_em_docente") {
+        const emAct = (STATE.examenesMensuales||[]).filter(e=>e.estado==="Recibiendo"), sM = cursoActual.nombre.replace(/'/g,"\\'");
+        html += `<div class="panel">` + emAct.map(em=>`<table><thead><tr><th>Examen</th><th>Plantilla</th><th>Subir</th></tr></thead><tbody><tr><td>${em.titulo}</td><td><button class="btn btn-outline" onclick="descargarPlantillaMateriaXLSX('${sM}')">⬇ Plantilla</button></td><td><label class="btn" style="margin:0;">⬆ Subir .xlsx<input type="file" accept=".xlsx,.xls" style="display:none;" onchange="subirExcelDocenteEM(event,'${em.id}','${cursoActual.id}',false)"></label></td></tr></tbody></table>`).join("") + `</div>`;
+      } else if (tabActual === "subir" && puedeEditarEste) {
+        html += `<div class="panel">
+          <div class="form-row"><label>Sesión</label><input id="m-sesion"></div>
+          <div class="form-row"><label>Título</label><input id="m-titulo"></div>
+          <div class="form-row"><label>Descripción</label><input id="m-desc"></div>
+          <div class="form-grid">
+            <select id="m-tipo" onchange="toggleCamposMaterial()">
+              <option value="video">💻 Videoclase</option>
+              <option value="simulador">⏰ Simulador</option>
+              ${STATE.esAdmin ? `<option value="examen_mensual">🏆 Examen Mensual</option>` : ""}
+              <option value="tarea">📝 Tarea</option>
+              <option value="pdf">📚 PDF / Lectura</option>
+              <option value="latex">✨ LaTeX</option>
+            </select>
+            <select id="m-req"><option value="">Sin requisito</option>${mats.map(m=>`<option value="${m.id}">${m.titulo}</option>`).join("")}</select>
+            <input id="m-tiempo" type="number" value="30" placeholder="Minutos">
+          </div>
+          <div id="campo-drive" class="form-row"><label>Enlace/ID Drive</label><input id="m-drive"></div>
+          <div id="campo-latex" class="form-row" style="display:none;"><textarea id="m-latex" rows="4"></textarea></div>
+          <button class="btn" onclick="guardarMaterial()">Publicar</button>
+        </div>`;
+      } else if (tabActual === "preguntas" && puedeEditarEste) {
+        const sims = mats.filter(m => STATE.esAdmin ? ["simulador","examen_mensual","tarea"].includes(m.tipo) : ["simulador","tarea"].includes(m.tipo));
+        html += sims.length ? `<div class="panel"><select id="sel-sim" onchange="renderListaPreguntas()">${sims.map(s=>`<option value="${s.id}">${s.titulo}</option>`).join("")}</select><div style="margin:10px 0;display:flex;gap:8px;"><button class="btn btn-outline" onclick="descargarPlantillaXLSX()">⬇ Plantilla .xlsx</button><label class="btn" style="margin:0;">⬆ Subir .xlsx<input type="file" accept=".xlsx,.xls" style="display:none;" onchange="subirXLSX(event)"></label></div><div id="lista-preguntas-box"></div></div>` : `<div class="panel">Primero crea un Simulador o Tarea.</div>`;
+      } else if (tabActual === "alumnos" && STATE.esAdmin) {
+        html += `<div class="panel"><input id="a-email" placeholder="alumno@gmail.com" style="margin-bottom:8px;"><input id="a-nombre" placeholder="Nombre" style="margin-bottom:8px;"><button class="btn" onclick="agregarAlumno()">Agregar (+30 días)</button></div><div class="panel">${als.map(a=>`<div style="padding:8px 0;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;"><span><strong>${a.nombre}</strong> — ${a.email} (${a.estado})</span><div><button class="btn btn-outline" onclick="renovarAlumno('${a.email}')">Renovar</button> <button class="btn btn-danger" onclick="darDeBajaUI('${a.email}','${cursoActual.id}')">Baja</button></div></div>`).join("")}</div>`;
+      }
+      app.innerHTML = html;
+      if (tabActual === "preguntas" && document.getElementById("sel-sim")) renderListaPreguntas();
+    }
+
+    function toggleCamposMaterial() { const t = document.getElementById("m-tipo").value; document.getElementById("campo-drive").style.display = t==="latex"?"none":"block"; document.getElementById("campo-latex").style.display = t==="latex"?"block":"none"; }
+    function guardarMaterial() { google.script.run.withSuccessHandler(res => { STATE = res; tabActual = "materiales"; renderCurso(); }).guardarMaterial(cursoActual.id, document.getElementById("m-tipo").value, document.getElementById("m-titulo").value, document.getElementById("m-desc").value, document.getElementById("m-drive").value, document.getElementById("m-latex").value, document.getElementById("m-sesion").value||"General", document.getElementById("m-req").value, document.getElementById("m-tiempo").value||30, STATE.email); }
+    function borrarMat(id) { if (!confirm("¿Eliminar?")) return; google.script.run.withSuccessHandler(res => { STATE = res; renderCurso(); }).eliminarMaterial(cursoActual.id, id, STATE.email); }
+    function agregarAlumno() { google.script.run.withSuccessHandler(res => { STATE = res; renderCurso(); }).agregarAlumno(cursoActual.id, document.getElementById("a-email").value, document.getElementById("a-nombre").value, STATE.email); }
+    function renovarAlumno(em) { google.script.run.withSuccessHandler(res => { STATE = res; renderCurso(); }).renovarAlumnoMes(cursoActual.id, em, STATE.email); }
+    function guardarObsDocenteUI(cid, em, i) { google.script.run.withSuccessHandler(res => { STATE = res; renderCurso(); }).guardarObservacionDocente(cid, em, document.getElementById("obs-txt-"+i).value, STATE.email); }
+    function descargarPlantillaXLSX() { const ws = XLSX.utils.aoa_to_sheet([["Materia","Pregunta","OpcionA","OpcionB","OpcionC","OpcionD","Correcta","Explicacion"]]); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Preguntas"); XLSX.writeFile(wb, "plantilla_examen_cavp.xlsx"); }
+    function descargarPlantillaMateriaXLSX(m) { const ws = XLSX.utils.aoa_to_sheet([["Pregunta","OpcionA","OpcionB","OpcionC","OpcionD","Correcta","Explicacion"]]); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Preguntas"); XLSX.writeFile(wb, `plantilla_${m.replace(/\s+/g,"_")}.xlsx`); }
+    function subirXLSX(ev) { const f = ev.target.files[0], sid = document.getElementById("sel-sim").value; if (!f||!sid) return; const r = new FileReader(); r.onload = e => { const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" }), rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 }), lista = []; for (let i=1;i<rows.length;i++) if (rows[i]&&rows[i][1]) lista.push({ materia: String(rows[i][0]||"General"), pregunta: String(rows[i][1]), A: String(rows[i][2]||""), B: String(rows[i][3]||""), C: String(rows[i][4]||""), D: String(rows[i][5]||""), correcta: String(rows[i][6]||"A").toUpperCase(), explicacion: String(rows[i][7]||"") }); google.script.run.withSuccessHandler(res => { STATE = res; renderListaPreguntas(); alert(`Se importaron ${lista.length} preguntas.`); }).importarPreguntasMasivas(cursoActual.id, sid, lista, STATE.email); }; r.readAsArrayBuffer(f); ev.target.value = ""; }
+    function renderListaPreguntas() { const sid = document.getElementById("sel-sim").value, b = document.getElementById("lista-preguntas-box"); if (!b) return; const ps = STATE.preguntas.filter(p=>p.simuladorId===sid); b.innerHTML = ps.map((p,i)=>`<div style="padding:8px 0;border-bottom:1px solid #e5e7eb;display:flex;justify-content:space-between;"><span><strong>${i+1}.</strong> ${p.pregunta}</span><button class="btn btn-danger" onclick="google.script.run.withSuccessHandler(r=>{STATE=r;renderListaPreguntas();}).eliminarPregunta('${cursoActual.id}','${p.id}',STATE.email)">✕</button></div>`).join("") || "Sin preguntas."; }
+
+    function renderSeccionDirectorio() { return `<div class="panel"><h3 style="margin-top:0;">🎓 Alumnos (${STATE.alumnos.length})</h3><table><thead><tr><th>Nombre</th><th>Correo</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>${STATE.alumnos.map(a=>`<tr><td>${a.nombre}</td><td>${a.email}</td><td>${a.estado}</td><td><button class="btn btn-outline" onclick="darDeBajaUI('${a.email}','TODOS')">Baja</button> <button class="btn btn-danger" onclick="eliminarAlumnoUI('${a.email}','TODOS')">Eliminar</button></td></tr>`).join("")}</tbody></table></div>`; }
+    function darDeBajaUI(em, cid) { if (!confirm("¿Dar de baja?")) return; google.script.run.withSuccessHandler(res => { STATE = res; if (cursoActual) renderCurso(); else renderInicio(); }).darDeBajaAlumno(em, cid, STATE.email); }
+    function eliminarAlumnoUI(em, cid) { if (!confirm("¿Eliminar por completo?")) return; google.script.run.withSuccessHandler(res => { STATE = res; renderInicio(); }).eliminarAlumnoCompleto(em, cid, STATE.email); }
+
+    function renderSeccionExamenesMensuales() {
+      const lista = STATE.examenesMensuales || [];
+      let html = `<div style="display:flex;justify-content:space-between;align-items:center;"><h2 style="margin:0;">Exámenes Mensuales</h2>${STATE.esAdmin?`<button class="btn" onclick="const f=document.getElementById('form-em');f.style.display=f.style.display==='none'?'block':'none';">+ Crear</button>`:""}</div>
+        <div id="form-em" class="panel" style="display:none;margin-top:10px;"><input id="em-titulo" placeholder="Título" style="margin-bottom:8px;"><input id="em-tiempo" type="number" value="90" style="margin-bottom:8px;"><input id="em-desc" placeholder="Descripción" style="margin-bottom:8px;"><button class="btn" onclick="google.script.run.withSuccessHandler(r=>{STATE=r;renderInicio();}).crearExamenMensual(document.getElementById('em-titulo').value,document.getElementById('em-desc').value,document.getElementById('em-tiempo').value,'',STATE.email)">Guardar</button></div>`;
+      lista.forEach(em => {
+        const pregs = STATE.preguntas.filter(p => p.simuladorId === em.id);
+        html += `<div class="panel" style="margin-top:12px;border-left:5px solid #be185d;"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;"><div><h3 style="margin:0;color:#be185d;">🏆 ${em.titulo}</h3><small>${em.tiempoMin} min • ${pregs.length} preg. • Estado: ${em.estado}</small></div><div style="display:flex;gap:6px;">${!STATE.esMaestro||STATE.esAdmin?`<button class="btn btn-success" onclick="iniciarExamenMensual('${em.id}')">Iniciar</button>`:""}${STATE.esAdmin?`<button class="btn btn-outline" onclick="google.script.run.withSuccessHandler(r=>{STATE=r;renderInicio();}).cambiarEstadoExamenMensual('${em.id}','${em.estado==='Recibiendo'?'Cerrado':'Recibiendo'}',STATE.email)">${em.estado==='Recibiendo'?'Cerrar':'Activar'}</button>`:""}</div></div>`;
+        if (STATE.esAdmin) html += `<table style="margin-top:10px;"><thead><tr><th>Materia</th><th>Estado</th><th>Plantilla</th><th>Subir</th><th>Avisar</th></tr></thead><tbody>${STATE.cursos.map(c=>{ const cnt = pregs.filter(p=>(p.materia||"").toLowerCase()===c.nombre.toLowerCase()).length, sM = c.nombre.replace(/'/g,"\\'"), sT = em.titulo.replace(/'/g,"\\'"), wa = encodeURIComponent(`Hola ${c.profesorNombre||""}, sube tu Excel de "${c.nombre}" en https://cavp-edu.net`); return `<tr><td>${c.nombre}</td><td>${cnt>0?`<span class="badge-ok">✓ (${cnt})</span>`:`<span class="badge-fail">⏳ Pendiente</span>`}</td><td><button class="btn btn-outline" onclick="descargarPlantillaMateriaXLSX('${sM}')">⬇</button></td><td><label class="btn" style="margin:0;">⬆<input type="file" accept=".xlsx,.xls" style="display:none;" onchange="subirMateriaXLSX(event,'${em.id}','${sM}')"></label></td><td>${cnt>0?'Listo':`<button class="btn btn-outline" onclick="google.script.run.withSuccessHandler(r=>alert(r.mensaje)).enviarRecordatorioCorreoDocente('${sT}','${sM}','${c.profesorNombre||''}','${c.profesorEmail||''}',STATE.email)">✉️</button> <a class="btn btn-wa" href="https://wa.me/?text=${wa}" target="_blank">💬</a>`}</td></tr>`; }).join("")}</tbody></table>`;
+        else if (STATE.esMaestro && em.estado === "Recibiendo") html += `<table style="margin-top:10px;"><thead><tr><th>Materia</th><th>Estado</th><th>Plantilla</th><th>Subir</th></tr></thead><tbody>${STATE.cursos.map(c=>{ const cnt = pregs.filter(p=>(p.materia||"").toLowerCase()===c.nombre.toLowerCase()).length, sM = c.nombre.replace(/'/g,"\\'"); return `<tr><td>${c.nombre}</td><td>${cnt>0?`<span class="badge-ok">✓ (${cnt})</span>`:`<span class="badge-fail">⏳ Pendiente</span>`}</td><td><button class="btn btn-outline" onclick="descargarPlantillaMateriaXLSX('${sM}')">⬇ Plantilla</button></td><td><label class="btn" style="margin:0;">⬆ Subir .xlsx<input type="file" accept=".xlsx,.xls" style="display:none;" onchange="subirExcelDocenteEM(event,'${em.id}','${c.id}',true)"></label></td></tr>`; }).join("")}</tbody></table>`;
+        html += `</div>`;
+      });
+      return html;
+    }
+    function subirMateriaXLSX(ev, emId, mat) { const f = ev.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" }), rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 }), l = []; for (let i=1;i<rows.length;i++) if (rows[i]&&rows[i][0]) l.push({ pregunta: String(rows[i][0]), A: String(rows[i][1]||""), B: String(rows[i][2]||""), C: String(rows[i][3]||""), D: String(rows[i][4]||""), correcta: String(rows[i][5]||"A").toUpperCase(), explicacion: String(rows[i][6]||"") }); google.script.run.withSuccessHandler(res => { STATE = res; renderInicio(); }).importarPreguntasPorMateria(emId, mat, l, STATE.email); }; r.readAsArrayBuffer(f); ev.target.value = ""; }
+    function subirExcelDocenteEM(ev, emId, cId, ini) { const f = ev.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" }), rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 }), l = []; for (let i=1;i<rows.length;i++) if (rows[i]&&rows[i][0]) l.push({ pregunta: String(rows[i][0]), A: String(rows[i][1]||""), B: String(rows[i][2]||""), C: String(rows[i][3]||""), D: String(rows[i][4]||""), correcta: String(rows[i][5]||"A").toUpperCase(), explicacion: String(rows[i][6]||"") }); google.script.run.withSuccessHandler(res => { STATE = res; ini?renderInicio():renderCurso(); alert("Subido."); }).subirExcelDocenteExamenMensual(emId, cId, l, STATE.email); }; r.readAsArrayBuffer(f); ev.target.value = ""; }
+    function iniciarExamenMensual(id) { const em = (STATE.examenesMensuales||[]).find(x=>x.id===id); if (!em) return; cursoActual = { id: "EXAMEN_MENSUAL" }; if (!STATE.materiales.some(m=>m.id===id)) STATE.materiales.push({ id: em.id, cursoId: "EXAMEN_MENSUAL", tipo: "examen_mensual", titulo: em.titulo, tiempoMin: em.tiempoMin }); abrirVisor(id); }
+
+    // ---------- VISOR ----------
+    function detenerTimer() { if (simTimerInterval) { clearInterval(simTimerInterval); simTimerInterval = null; } document.getElementById("visor-timer").style.display = "none"; }
+    function abrirVisor(mid) {
+      detenerTimer(); const m = STATE.materiales.find(x => x.id === mid); if (!m) return; matAbiertoId = mid;
+      document.getElementById("visor-titulo").textContent = m.titulo;
+      const body = document.getElementById("visor-body"), pregs = STATE.preguntas.filter(p => p.simuladorId === mid);
+      if (["simulador","examen_mensual","tarea"].includes(m.tipo) && pregs.length) {
+        document.getElementById("btn-completar-visor").style.display = "none"; simPreguntasActivas = pregs;
+        body.innerHTML = `<div class="paper-box"><h2>${m.titulo}</h2>` + pregs.map((p,i)=>`<div class="q-card"><div><strong>${i+1}.</strong> ${p.pregunta}</div>${["A","B","C","D"].filter(l=>p[l]).map(l=>`<label class="opt-label"><input type="radio" name="q_${i}" value="${l}"> <strong>${l})</strong> ${p[l]}</label>`).join("")}</div>`).join("") + `<button class="btn btn-success" id="btn-enviar-sim" onclick="calificarSimulador('${m.id}')">Enviar</button><div id="sim-resultado" style="margin-top:14px;"></div></div>`;
+        if (window.MathJax) MathJax.typesetPromise([body]);
+        if (m.tipo !== "tarea") { let s = Math.max(1, Number(m.tiempoMin||30))*60; const b = document.getElementById("visor-timer"); b.style.display = "inline-block"; simTimerInterval = setInterval(()=>{ s--; b.textContent = `⏱ ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; if (s<=0) { detenerTimer(); calificarSimulador(m.id); } }, 1000); }
+      } else {
+        document.getElementById("btn-completar-visor").style.display = "inline-block";
+        if (m.tipo === "latex") { body.innerHTML = `<div class="paper-box">${m.contenidoLatex.replace(/\n/g,"<br>")}</div>`; if (window.MathJax) MathJax.typesetPromise([body]); }
+        else google.script.run.withSuccessHandler(res => { body.innerHTML = `<iframe class="visor-iframe" src="https://drive.google.com/file/d/${res.driveFileId||m.driveFileId}/preview" allow="autoplay"></iframe>`; }).prepararAccesoMaterial(m.id, STATE.email);
+      }
+      document.getElementById("visor-modal").style.display = "flex";
+    }
+    function calificarSimulador(sid) { detenerTimer(); let ac = 0; const d = {}; simPreguntasActivas.forEach((p,i)=>{ const m=p.materia||"General"; if(!d[m])d[m]={aciertos:0,total:0}; d[m].total++; const s=document.querySelector(`input[name="q_${i}"]:checked`); if(s&&s.value===p.correcta){ac++;d[m].aciertos++;} }); document.getElementById("btn-enviar-sim").disabled=true; document.getElementById("sim-resultado").innerHTML=`<div class="res-banner"><strong>Resultado: ${ac}/${simPreguntasActivas.length}</strong></div>`; google.script.run.withSuccessHandler(r=>{STATE=r;}).registrarResultadoSimulador(cursoActual.id,sid,ac,simPreguntasActivas.length,d,STATE.email); }
+    function completarDesdeVisor() { google.script.run.withSuccessHandler(r=>{STATE=r;document.getElementById("visor-modal").style.display="none";renderCurso();}).marcarCompletado(cursoActual.id,matAbiertoId,STATE.email); }
+    function cerrarVisor() { detenerTimer(); document.getElementById("visor-modal").style.display="none"; if(cursoActual&&cursoActual.id==="EXAMEN_MENSUAL"){cursoActual=null;renderInicio();} }
+
+    // ---------- CURSOS PÚBLICOS, ¿QUIÉNES SOMOS?, RESEÑAS, DOCENTES, VIDEOS ----------
+    function getSeccionesVisibles_() { const t = STATE.seccionesCursos || []; return STATE.esAdmin ? t : t.filter(s => s.activo !== false); }
+    function seleccionarSeccionCurso(idx) { seccionActivaIdx = idx; const s = getSeccionesVisibles_()[idx]; if (s && s.modalidades) modSeleccionada = ["presencial","virtual","mixta"].find(k => STATE.esAdmin || (s.modalidades[k] && s.modalidades[k].activo !== false)) || "presencial"; renderCursosPublicos(); }
+    function seleccionarModRecuadro(mk) { modSeleccionada = mk; renderCursosPublicos(); }
+    function renderCursosPublicos() {
+      const visibles = getSeccionesVisibles_(); if (seccionActivaIdx >= visibles.length) seccionActivaIdx = 0; let html = "";
+      if (!visibles.length) html += `<div class="panel">Aún no hay cursos publicados.</div>`;
+      else {
+        const s = visibles[seccionActivaIdx], mods = s.modalidades || {}, keys = ["presencial","virtual","mixta"].filter(k => STATE.esAdmin || (mods[k] && mods[k].activo !== false));
+        if (!keys.includes(modSeleccionada) && keys.length) modSeleccionada = keys[0];
+        html += `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">` + visibles.map((it,i)=>`<button class="btn ${i===seccionActivaIdx?'':'btn-outline'}" onclick="seleccionarSeccionCurso(${i})">${it.icono||'📚'} ${it.titulo}</button>`).join("") + `</div>`;
+        html += `<div class="slide-wrap"><div class="slide-banner" style="background:${s.color};"><h2>${s.icono} ${s.titulo}</h2><p>${s.subtitulo}</p></div><div class="slide-body"><div class="mod-3-grid">` + keys.map(k=>{ const m=mods[k]||{}; return `<div class="mod-pill-card ${k===modSeleccionada?'selected':''}" onclick="seleccionarModRecuadro('${k}')"><div class="mod-pill-icon">${m.icono||MOD_INFO_LABELS[k].icon}</div><div><div class="mod-pill-title">${m.nombre||MOD_INFO_LABELS[k].label}</div><div class="mod-pill-sub">${m.activo!==false?'Disponible • Ver detalles':'Oculta'}</div></div></div>`; }).join("") + `</div>`;
+        const sel = mods[modSeleccionada];
+        if (sel && keys.length) {
+          const feats = String(sel.caracteristicas||"").split("\n").map(x=>x.trim()).filter(Boolean), wc = STATE.webConfig||{}, waNum = String(wc.whatsappNumero||"").replace(/\D/g,"");
+          html += `<div class="mod-detail-box"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;"><h3 style="margin:0;color:#0B5394;">${sel.icono} ${sel.nombre}</h3><a class="btn btn-wa" href="${waNum?`https://wa.me/${waNum}?text=${encodeURIComponent('Me interesa '+s.titulo+' ('+sel.nombre+')')}`:'#'}" target="_blank">💬 Informes</a></div><div class="detail-block"><h4>✨ Características</h4><ul class="feat-list">${feats.map(f=>`<li>✓ ${f}</li>`).join("")}</ul></div><div class="form-grid"><div class="detail-block"><h4>🕒 Turnos y Horarios</h4>${sel.turnos||''}</div><div class="detail-block"><h4>⏳ Duración</h4>${sel.duracion||''}</div></div>${sel.otros?`<div class="detail-block"><h4>📌 Información adicional</h4>${sel.otros}</div>`:""}</div>`;
+        }
+        html += `</div></div>`;
+      }
+      if (STATE.esAdmin && visibles[seccionActivaIdx]) {
+        const s = visibles[seccionActivaIdx], m = (s.modalidades&&s.modalidades[modSeleccionada])?s.modalidades[modSeleccionada]:{};
+        html += `<div class="panel" style="margin-top:16px;border-left:4px solid #0B5394;"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;"><strong>🛠️ Editar "${s.titulo}" — ${MOD_INFO_LABELS[modSeleccionada].label}</strong><div><button class="btn btn-outline" onclick="toggleSeccionPublica('${s.id}')">${s.activo!==false?'Ocultar sección':'Mostrar sección'}</button> <button class="btn btn-outline" onclick="toggleModalidadPublica('${s.id}','${modSeleccionada}')">${m.activo!==false?'Ocultar modalidad':'Mostrar modalidad'}</button> <button class="btn" onclick="nuevaSeccionRapida()">+ Nueva</button></div></div><input id="ed-sec-titulo" value="${s.titulo||''}" style="margin-bottom:6px;"><input id="ed-sec-icono" value="${s.icono||'📚'}" style="margin-bottom:6px;"><input id="ed-sec-sub" value="${s.subtitulo||''}" style="margin-bottom:6px;"><textarea id="ed-mod-car" rows="3" style="margin-bottom:6px;">${m.caracteristicas||''}</textarea><div class="form-grid"><input id="ed-mod-tur" value="${m.turnos||''}"><input id="ed-mod-dur" value="${m.duracion||''}"></div><input id="ed-mod-otr" value="${m.otros||''}" style="margin:6px 0;"><button class="btn btn-success" onclick="guardarEdicionRapida('${s.id}','${modSeleccionada}')">💾 Guardar</button></div>`;
+      }
+      document.getElementById("app").innerHTML = html;
+    }
+    function guardarEdicionRapida(secId, mk) { const s = STATE.seccionesCursos.find(x=>x.id===secId); if(!s)return; s.titulo=document.getElementById("ed-sec-titulo").value; s.icono=document.getElementById("ed-sec-icono").value; s.subtitulo=document.getElementById("ed-sec-sub").value; s.modalidades[mk].caracteristicas=document.getElementById("ed-mod-car").value; s.modalidades[mk].turnos=document.getElementById("ed-mod-tur").value; s.modalidades[mk].duracion=document.getElementById("ed-mod-dur").value; s.modalidades[mk].otros=document.getElementById("ed-mod-otr").value; guardarCache_(); renderCursosPublicos(); google.script.run.guardarSeccionesCursosBulk(JSON.stringify(STATE.seccionesCursos),STATE.email); }
+    function toggleSeccionPublica(id) { const s=STATE.seccionesCursos.find(x=>x.id===id); if(!s)return; s.activo=!(s.activo!==false); guardarCache_(); renderCursosPublicos(); google.script.run.guardarSeccionesCursosBulk(JSON.stringify(STATE.seccionesCursos),STATE.email); }
+    function toggleModalidadPublica(id, mk) { const s=STATE.seccionesCursos.find(x=>x.id===id); if(!s)return; s.modalidades[mk].activo=!(s.modalidades[mk].activo!==false); guardarCache_(); renderCursosPublicos(); google.script.run.guardarSeccionesCursosBulk(JSON.stringify(STATE.seccionesCursos),STATE.email); }
+    function nuevaSeccionRapida() { const t=prompt("Nombre:"); if(!t)return; STATE.seccionesCursos.push({id:"sec_"+new Date().getTime(),titulo:t,icono:"📚",color:"linear-gradient(135deg,#0B5394,#1d4ed8)",subtitulo:"",activo:true,modalidades:{presencial:{activo:true,nombre:"Curso Presencial",icono:"🏫",caracteristicas:"",turnos:"",duracion:"",otros:""},virtual:{activo:true,nombre:"Curso Virtual",icono:"💻",caracteristicas:"",turnos:"",duracion:"",otros:""},mixta:{activo:true,nombre:"Modalidad Mixta",icono:"🔄",caracteristicas:"",turnos:"",duracion:"",otros:""}}}); seccionActivaIdx=STATE.seccionesCursos.length-1; guardarCache_(); renderCursosPublicos(); google.script.run.guardarSeccionesCursosBulk(JSON.stringify(STATE.seccionesCursos),STATE.email); }
+
+    function renderSeccionPublica(sec) {
+      const app = document.getElementById("app"), wc = STATE.webConfig || {}; let html = "";
+      if (sec === "quienes") {
+        const ms = wc.mapsEmbedUrl ? extraerSrcMapa_(wc.mapsEmbedUrl) : (wc.direccion ? extraerSrcMapa_(wc.direccion) : "");
+        html += `<div class="panel"><h2 style="margin-top:0;color:#0B5394;">🏢 ${wc.quienesSomosTitulo||"¿Quiénes Somos?"}</h2><p style="white-space:pre-line;">${wc.quienesSomosTexto||""}</p><div class="form-grid"><div class="detail-block"><h4>🎯 Misión</h4>${wc.mision||""}</div><div class="detail-block"><h4>🚀 Visión</h4>${wc.vision||""}</div></div>${ms?`<h3 style="color:#0B5394;">📍 Ubicación</h3><p>${wc.direccion||""}</p><iframe class="map-frame" src="${ms}" loading="lazy"></iframe>`:""}</div>`;
+        html += `<div class="panel"><h3 style="margin-top:0;color:#0B5394;">📸 Instalaciones</h3><div class="gallery-grid">` + ((STATE.instalaciones||[]).map(it=>`<div class="gallery-card">${it.tipo==="video"?`<iframe class="gallery-vid" src="${convertirEmbedVideo(it.mediaData)}" allowfullscreen></iframe>`:`<img class="gallery-img" src="${it.mediaData}">`}<div style="padding:10px;display:flex;justify-content:space-between;"><div><strong>${it.titulo}</strong><div style="font-size:12px;">${it.descripcion}</div></div>${STATE.esAdmin?`<button class="btn btn-danger" onclick="eliminarInstalacionUI('${it.id}')">✕</button>`:""}</div></div>`).join("") || "Sin fotos/videos aún.") + `</div></div>`;
+        if (STATE.esAdmin) html += `<div class="panel"><input id="wc-titulo" value="${wc.quienesSomosTitulo||''}" style="margin-bottom:6px;"><textarea id="wc-texto" rows="2" style="margin-bottom:6px;">${wc.quienesSomosTexto||''}</textarea><div class="form-grid"><textarea id="wc-mision" rows="2">${wc.mision||''}</textarea><textarea id="wc-vision" rows="2">${wc.vision||''}</textarea></div><div class="form-grid" style="margin-top:6px;"><input id="wc-dir" placeholder="Dirección" value="${wc.direccion||''}"><input id="wc-maps" placeholder="Google Maps embed" value="${(wc.mapsEmbedUrl||'').replace(/"/g,'"')}"></div><div class="form-grid" style="margin-top:6px;"><input id="wc-wa-num" placeholder="WhatsApp" value="${wc.whatsappNumero||''}"><input id="wc-wa-msg" placeholder="Mensaje" value="${wc.whatsappMensaje||''}"></div><button class="btn btn-success" style="margin-top:8px;" onclick="guardarConfigWebUI()">Guardar</button></div><div class="panel"><select id="in-tipo" onchange="document.getElementById('in-wrap-foto').style.display=this.value==='foto'?'block':'none';document.getElementById('in-wrap-video').style.display=this.value==='video'?'block':'none';" style="margin-bottom:6px;"><option value="foto">📷 Foto</option><option value="video">🎬 Video</option></select><input id="in-titulo" placeholder="Título" style="margin-bottom:6px;"><input id="in-desc" placeholder="Descripción" style="margin-bottom:6px;"><div id="in-wrap-foto"><input type="file" accept=".png,.jpg,.jpeg,.webp" onchange="leerFotoInstalacion(event)"></div><div id="in-wrap-video" style="display:none;"><input id="in-video-url" placeholder="URL YouTube/Drive"></div><button class="btn btn-success" style="margin-top:8px;" onclick="guardarInstalacionUI()">Subir</button></div>`;
+      } else if (sec === "resenas") {
+        html += `<div class="panel"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;"><h2 style="margin:0;color:#b45309;">⭐ Reseñas</h2>${wc.googleReviewsUrl?`<a class="btn btn-outline" href="${wc.googleReviewsUrl}" target="_blank">Ver en Google ↗</a>`:""}</div>${wc.googleReviewsEmbed||""}<div style="margin-top:12px;">${(STATE.resenasWeb||[]).map(r=>`<div class="detail-block" style="background:#fffbeb;"><strong>${r.nombre}</strong> ${"★".repeat(r.estrellas)} <p style="margin:4px 0 0;">"${r.comentario}"</p></div>`).join("")}</div></div>`;
+        if (STATE.esAdmin) html += `<div class="panel"><input id="wc-gr-url" placeholder="Enlace Google Maps" value="${wc.googleReviewsUrl||''}" style="margin-bottom:6px;"><textarea id="wc-gr-embed" rows="2" placeholder="Widget opcional">${wc.googleReviewsEmbed||''}</textarea><button class="btn btn-success" style="margin-top:6px;" onclick="guardarGoogleReviewsConfig()">Guardar</button></div>`;
+      } else if (sec === "docentes") {
+        html += `<div class="panel"><h2 style="margin-top:0;color:#0f766e;">👩‍🏫 Conoce a tus Docentes</h2><div class="doc-grid">` + ((STATE.docentesWeb||[]).map(d=>`<div class="doc-card">${d.foto?`<img class="doc-foto" src="${d.foto}">`:`👨‍🏫`}<h3>${d.nombre}</h3><div>${d.especialidad}</div><p>${d.bio}</p></div>`).join("")||"Próximamente.") + `</div></div>`;
+      } else if (sec === "videos") {
+        html += `<div class="panel"><h2 style="margin-top:0;color:#ea580c;">▶️ Videos</h2><div class="video-grid">` + ((STATE.videosWeb||[]).map(v=>`<div class="video-card"><iframe class="video-frame" src="${convertirEmbedVideo(v.url)}" allowfullscreen></iframe><div style="padding:10px;"><strong>${v.titulo}</strong></div></div>`).join("")||"Sin videos.") + `</div></div>`;
+      }
+      app.innerHTML = html;
+    }
+    function leerFotoInstalacion(ev) { const f = ev.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = e => { instFotoBase64 = e.target.result; }; r.readAsDataURL(f); }
+    function guardarInstalacionUI() { const t = document.getElementById("in-tipo").value; google.script.run.withSuccessHandler(r=>{STATE=r;instFotoBase64="";guardarCache_();renderSeccionPublica("quienes");}).guardarInstalacion(t,document.getElementById("in-titulo").value,document.getElementById("in-desc").value,t==="foto"?instFotoBase64:document.getElementById("in-video-url").value,STATE.email); }
+    function eliminarInstalacionUI(id) { if (!confirm("¿Eliminar?")) return; google.script.run.withSuccessHandler(r=>{STATE=r;guardarCache_();renderSeccionPublica("quienes");}).eliminarInstalacion(id,STATE.email); }
+    function guardarConfigWebUI() { const wc=STATE.webConfig; wc.quienesSomosTitulo=document.getElementById("wc-titulo").value; wc.quienesSomosTexto=document.getElementById("wc-texto").value; wc.mision=document.getElementById("wc-mision").value; wc.vision=document.getElementById("wc-vision").value; wc.direccion=document.getElementById("wc-dir").value; wc.mapsEmbedUrl=document.getElementById("wc-maps").value; wc.whatsappNumero=document.getElementById("wc-wa-num").value; wc.whatsappMensaje=document.getElementById("wc-wa-msg").value; guardarCache_(); renderTopNav(); renderSeccionPublica("quienes"); google.script.run.guardarConfigWeb(wc,STATE.email); }
+    function guardarGoogleReviewsConfig() { const wc=STATE.webConfig; wc.googleReviewsUrl=document.getElementById("wc-gr-url").value; wc.googleReviewsEmbed=document.getElementById("wc-gr-embed").value; guardarCache_(); renderSeccionPublica("resenas"); google.script.run.guardarConfigWeb(wc,STATE.email); }
+
+    cargarCacheRapido_();
+    iniciar();
+  </script>
+</body>
+</html>
